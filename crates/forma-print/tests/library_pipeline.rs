@@ -127,9 +127,20 @@ fn check_png_valid(png: &[u8]) -> (u32, u32) {
 }
 
 #[test]
-fn test_all_18_printers_and_9_materials_matrix() {
+fn test_anycubic_kobra_s1_profile() {
+    let p = get_printer("kobra_s1").expect("kobra_s1 alias should resolve");
+    assert_eq!(p.id, "anycubic_kobra_s1");
+    assert_eq!(p.build_volume_mm, [250.0, 250.0, 250.0]);
+    assert_eq!(p.multi_material_slots, 4);
+    assert!(p.enclosed);
+    assert_eq!(get_printer("kobras1").unwrap().id, "anycubic_kobra_s1");
+    assert_eq!(get_printer("Anycubic Kobra S1").unwrap().id, "anycubic_kobra_s1");
+}
+
+#[test]
+fn test_all_19_printers_and_9_materials_matrix() {
     let printers = list_printers(None);
-    assert_eq!(printers.len(), 18);
+    assert_eq!(printers.len(), 19);
     let materials = list_materials(None);
     assert_eq!(materials.len(), 9);
     assert_eq!(parse_tech("fdm").unwrap(), Tech::Fdm);

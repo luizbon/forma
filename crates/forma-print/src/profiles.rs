@@ -160,6 +160,7 @@ const PRUSA_NOZZLES: &[f64] = &[0.25, 0.4, 0.6, 0.8];
 const VORON_NOZZLES: &[f64] = &[0.4, 0.6];
 const K1C_NOZZLES: &[f64] = &[0.4];
 const K2_NOZZLES: &[f64] = &[0.4, 0.6, 0.8];
+const KOBRA_S1_NOZZLES: &[f64] = &[0.25, 0.4, 0.6, 0.8];
 
 const PURGE_BAMBU_AMS: PurgeModel = PurgeModel {
     supported: true,
@@ -611,6 +612,35 @@ pub static PRINTERS: &[PrinterProfile] = &[
         notes: "Large-format CoreXY with 60 C heated chamber and 16-slot CFS.",
     },
     PrinterProfile {
+        id: "anycubic_kobra_s1",
+        name: "Anycubic Kobra S1",
+        manufacturer: "Anycubic",
+        tech: Tech::Fdm,
+        kinematics: Kinematics::CoreXy,
+        build_volume_mm: [250.0, 250.0, 250.0],
+        physical_bed_mm: [250.0, 250.0],
+        usable_origin_offset_mm: [0.0, 0.0],
+        exclusion_zones: &[],
+        nozzle_diameters_mm: KOBRA_S1_NOZZLES,
+        default_nozzle_mm: 0.4,
+        xy_resolution_mm: [0.05, 0.05], // generic CoreXY default, not a manufacturer spec
+        layer_height_range_mm: [0.10, 0.35], // generic CoreXY default, not a manufacturer spec
+        default_layer_height_mm: 0.20, // generic CoreXY default, not a manufacturer spec
+        enclosed: true,
+        heated_chamber_c: None,
+        max_nozzle_temp_c: Some(320),
+        max_bed_temp_c: Some(120),
+        hardened_nozzle: false, // stock 0.4 mm nozzle; hardened steel optional
+        multi_material_slots: 4, // ACE Pro base 4 slots
+        toolheads: 1,
+        purge: PURGE_BAMBU_AMS, // generic single-nozzle filament-cutter purge profile
+        default_overhang_deg: 45.0, // generic CoreXY default, not a manufacturer spec
+        min_wall_mm: 0.84, // generic CoreXY default, not a manufacturer spec
+        min_clearance_mm: 0.20, // generic CoreXY default, not a manufacturer spec
+        max_bridge_mm: 20.0, // generic CoreXY default, not a manufacturer spec
+        notes: "Enclosed CoreXY (250 mm cube) with 4-slot ACE Pro multi-material unit.",
+    },
+    PrinterProfile {
         id: "elegoo_mars_5_ultra",
         name: "Elegoo Mars 5 Ultra",
         manufacturer: "Elegoo",
@@ -981,6 +1011,7 @@ pub fn get_printer(id: &str) -> Option<&'static PrinterProfile> {
         "voron_2.4_350" | "voron_2_4_350" | "voron24_350" | "voron_24_350mm" => "voron_24_350",
         "k1c" => "creality_k1c",
         "k2_plus" | "k2plus" => "creality_k2_plus",
+        "kobra_s1" | "kobras1" | "anycubic_kobra_s1" => "anycubic_kobra_s1",
         "mars_5_ultra" | "mars5_ultra" | "mars5ultra" => "elegoo_mars_5_ultra",
         "saturn_4_ultra" | "saturn4_ultra" | "saturn4ultra" => "elegoo_saturn_4_ultra",
         "form_4" | "form4" => "formlabs_form_4",
@@ -1061,11 +1092,11 @@ mod tests {
 
     #[test]
     fn test_profile_counts_and_unique_ids() {
-        assert_eq!(PRINTERS.len(), 18);
+        assert_eq!(PRINTERS.len(), 19);
         assert_eq!(MATERIALS.len(), 9);
         assert_eq!(HEAT_INSERTS.len(), 6);
-        assert_eq!(list_printers(None).len(), 18);
-        assert_eq!(list_printers(Some(Tech::Fdm)).len(), 14);
+        assert_eq!(list_printers(None).len(), 19);
+        assert_eq!(list_printers(Some(Tech::Fdm)).len(), 15);
         assert_eq!(list_printers(Some(Tech::Msla)).len(), 3);
         assert_eq!(list_printers(Some(Tech::Sls)).len(), 1);
         assert_eq!(list_materials(Some(Tech::Fdm)).len(), 6);
